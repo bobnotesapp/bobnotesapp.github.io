@@ -1,8 +1,129 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#101012"/>
-  <rect x="28" y="28" width="456" height="456" rx="88" fill="#1c1c1e" stroke="#f26722" stroke-opacity="0.45" stroke-width="8"/>
-  <rect x="116" y="136" width="280" height="40" rx="20" fill="#f26722"/>
-  <rect x="116" y="216" width="210" height="36" rx="18" fill="#f5f5f7"/>
-  <rect x="116" y="288" width="260" height="32" rx="16" fill="#9a9aa2"/>
-  <rect x="116" y="356" width="160" height="32" rx="16" fill="#9a9aa2" fill-opacity="0.6"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f77730"/>
+      <stop offset="100%" stop-color="#d94e14"/>
+    </linearGradient>
+    <!-- Soft outer glow behind the orb onto the orange tile -->
+    <radialGradient id="orbAura" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#dfd6ff" stop-opacity="0.80"/>
+      <stop offset="38%" stop-color="#907df8" stop-opacity="0.46"/>
+      <stop offset="68%" stop-color="#614dd4" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#f26722" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Rich luminous dark blurple sphere -->
+    <radialGradient id="orb" cx="38%" cy="30%" r="68%">
+      <stop offset="0%" stop-color="#8e80f0"/>
+      <stop offset="32%" stop-color="#5546ad"/>
+      <stop offset="70%" stop-color="#281f54"/>
+      <stop offset="100%" stop-color="#171230"/>
+    </radialGradient>
+    <!-- Soft inner core luminescence behind stars -->
+    <radialGradient id="orbCoreGlow" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#b4a7ff" stop-opacity="0.38"/>
+      <stop offset="60%" stop-color="#7665de" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#281f54" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbBottom" cx="54%" cy="88%" r="48%">
+      <stop offset="0%" stop-color="#bfb3ff" stop-opacity="0.46"/>
+      <stop offset="100%" stop-color="#251d49" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="spec" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#d4ceff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sparkle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff8d9"/>
+      <stop offset="45%" stop-color="#ffe27d"/>
+      <stop offset="100%" stop-color="#ffb836"/>
+    </linearGradient>
+    <linearGradient id="baseTop" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#cfd1df"/>
+      <stop offset="28%" stop-color="#fafafe"/>
+      <stop offset="72%" stop-color="#e5e6f2"/>
+      <stop offset="100%" stop-color="#b6b9cc"/>
+    </linearGradient>
+    <linearGradient id="baseBody" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#b2b5c7"/>
+      <stop offset="28%" stop-color="#eff0f8"/>
+      <stop offset="68%" stop-color="#d4d7e5"/>
+      <stop offset="100%" stop-color="#9da0b5"/>
+    </linearGradient>
+    <linearGradient id="baseFoot" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#c1c4d4"/>
+      <stop offset="30%" stop-color="#f6f7fc"/>
+      <stop offset="72%" stop-color="#dcdeed"/>
+      <stop offset="100%" stop-color="#a6a9bd"/>
+    </linearGradient>
+    <!-- Soft violet outer blur halo for the sphere -->
+    <filter id="orbOuterBlur" x="-45%" y="-45%" width="190%" height="190%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <!-- Dual-layer premium warm-gold star glow -->
+    <filter id="starGlow" x="-95%" y="-95%" width="290%" height="290%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="11" result="blurWide"/>
+      <feFlood flood-color="#ffce52" flood-opacity="0.82" result="goldColor"/>
+      <feComposite in="goldColor" in2="blurWide" operator="in" result="goldHalo"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="blurTight"/>
+      <feMerge>
+        <feMergeNode in="goldHalo"/>
+        <feMergeNode in="blurTight"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="orbClip">
+      <circle cx="256" cy="230" r="124"/>
+    </clipPath>
+  </defs>
+
+  <!-- Full-bleed burnt orange square -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <!-- 3C: Thick matte-dark badge frame + warm inner accent -->
+  <rect x="36" y="36" width="440" height="440" rx="90" fill="none" stroke="#141220" stroke-opacity="0.96" stroke-width="19"/>
+  <rect x="48" y="48" width="416" height="416" rx="78" fill="none" stroke="#ffbe8a" stroke-opacity="0.58" stroke-width="2.5"/>
+
+  <!-- Layered luminous blurple aura glow behind crystal ball -->
+  <circle cx="256" cy="230" r="182" fill="url(#orbAura)"/>
+  <circle cx="256" cy="230" r="134" fill="#9e8fff" fill-opacity="0.48" filter="url(#orbOuterBlur)"/>
+
+  <!-- Contact shadow under pedestal -->
+  <ellipse cx="256" cy="404" rx="92" ry="12" fill="#4f1a05" fill-opacity="0.40"/>
+
+  <!-- Pedestal -->
+  <path d="M188,348 C184,368 175,380 165,390 L347,390 C337,380 328,368 324,348 Z" fill="url(#baseBody)"/>
+  <rect x="176" y="334" width="160" height="22" rx="11" fill="url(#baseTop)"/>
+  <rect x="160" y="384" width="192" height="18" rx="9" fill="url(#baseFoot)"/>
+  <!-- Luminous lavender-white bounce reflection on pedestal lip -->
+  <rect x="184" y="335" width="144" height="6" rx="3" fill="#cfc6ff" fill-opacity="0.82"/>
+
+  <!-- Crystal ball -->
+  <circle cx="256" cy="230" r="126" fill="url(#orb)"/>
+  <g clip-path="url(#orbClip)">
+    <circle cx="256" cy="230" r="124" fill="url(#orbCoreGlow)"/>
+    <circle cx="256" cy="230" r="124" fill="url(#orbBottom)"/>
+    <!-- Crisp upper-left glossy specular arc -->
+    <path d="M164,220 C166,164 205,126 260,126 C214,142 182,176 178,224 C174,230 166,228 164,220 Z" fill="url(#spec)"/>
+    <ellipse cx="192" cy="176" rx="15" ry="8.5" transform="rotate(-38 192 176)" fill="#ffffff" fill-opacity="0.30"/>
+    <!-- Stronger inner bottom-right rim reflection -->
+    <path d="M294,322 C326,307 349,276 356,240 C363,286 336,327 294,338 C288,336 289,327 294,322 Z" fill="#b8acff" fill-opacity="0.42"/>
+  </g>
+  <!-- Crisp luminous lavender glass rim stroke -->
+  <circle cx="256" cy="230" r="125" fill="none" stroke="#bfb3ff" stroke-opacity="0.62" stroke-width="3"/>
+
+  <!-- 3 premium glowing warm-gold 4-point sparkles -->
+  <g filter="url(#starGlow)">
+    <!-- Large lower-left -->
+    <path d="M208,220 Q208,252 240,258 Q208,264 208,296 Q208,264 176,258 Q208,252 208,220 Z" fill="url(#sparkle)"/>
+    <!-- Medium upper-right -->
+    <path d="M304,180 Q304,205 329,210 Q304,215 304,240 Q304,215 279,210 Q304,205 304,180 Z" fill="url(#sparkle)"/>
+    <!-- Small top-center -->
+    <path d="M254,142 Q254,158 270,161 Q254,164 254,180 Q254,164 238,161 Q254,158 254,142 Z" fill="url(#sparkle)"/>
+  </g>
+  <!-- Crisp white core sparkle glints inside each star -->
+  <g fill="#ffffff" fill-opacity="0.92">
+    <path d="M208,243 Q208,255 220,258 Q208,261 208,273 Q208,261 196,258 Q208,255 208,243 Z"/>
+    <path d="M304,199 Q304,208 313,210 Q304,212 304,221 Q304,212 295,210 Q304,208 304,199 Z"/>
+    <path d="M254,154 Q254,160 260,161 Q254,162 254,168 Q254,162 248,161 Q254,160 254,154 Z"/>
+  </g>
 </svg>

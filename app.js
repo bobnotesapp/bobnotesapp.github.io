@@ -31,6 +31,8 @@
     modal: null,         // { title, links }
     alertsModal: null,   // { dayLabel, items }
     filterModal: null,   // 'agenda' | 'shifts' | null
+    installModal: false,
+    appInstalled: false,
     drawerOpen: false,
     showsLoading: false,
     selectedToolId: null,
@@ -40,6 +42,7 @@
   };
 
   var lastDayAlertsPayload = null;
+  var deferredInstallPrompt = null;
 
   var ICONS = {
     shifts: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
@@ -57,11 +60,34 @@
     menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>',
     shows: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg>',
-    wrench: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>'
+    wrench: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>',
+    install: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>',
+    shareIos: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>'
   };
+
+  function isAppInstalled() {
+    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    return !!(standalone || state.appInstalled);
+  }
+
+  function isIosDevice() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
 
   function init() {
     registerServiceWorker();
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (state.drawerOpen) render();
+    });
+    window.addEventListener('appinstalled', function () {
+      deferredInstallPrompt = null;
+      state.appInstalled = true;
+      state.installModal = false;
+      showToast('BobNotes saved to your home screen!');
+      render();
+    });
     var savedGen = safeSessionGet('bn_col_general');
     state.collapsed.general = savedGen !== '0';
     state.collapsed.session = safeSessionGet('bn_col_session') === '1';
@@ -518,6 +544,9 @@
     }
     if (state.filterModal) {
       html += renderFilterSheet();
+    }
+    if (state.installModal) {
+      html += renderInstallModal();
     }
     if (state.drawerOpen) {
       html += renderDrawer();
@@ -1461,7 +1490,7 @@
       '<nav class="drawer-panel" role="dialog" aria-modal="true" aria-label="Active shows">' +
         '<div class="drawer-head">' +
           '<div class="drawer-brand">' +
-            '<span class="drawer-brand-icon">' + ICONS.shows + '</span>' +
+            '<img src="./icon.svg" alt="" class="drawer-brand-img" />' +
             '<h2 class="drawer-title">Bobby\'s Job Notes</h2>' +
           '</div>' +
           '<button type="button" class="drawer-close-btn" data-action="close-drawer-btn" aria-label="Close menu">' + ICONS.close + '</button>' +
@@ -1503,8 +1532,45 @@
         '</span>' +
         '<span class="chevron">›</span>' +
       '</button>' +
+      (!isAppInstalled()
+        ? '<button type="button" class="drawer-tool-btn drawer-install-btn" data-action="install-app">' +
+            '<span class="drawer-tool-icon">' + ICONS.install + '</span>' +
+            '<span class="drawer-tool-text">' +
+              '<span class="drawer-show-name">Install App</span>' +
+              '<span class="drawer-show-meta">Save to phone for offline use</span>' +
+            '</span>' +
+            '<span class="chevron">›</span>' +
+          '</button>'
+        : '') +
       '<div class="drawer-footer">Powered by BobNotes</div></nav></div>';
     return html;
+  }
+
+  function renderInstallModal() {
+    var ios = isIosDevice();
+    var step1 = ios
+      ? 'Tap the <strong>Share</strong> button ' + ICONS.shareIos + ' at the bottom of Safari.'
+      : 'Tap your browser menu (<strong>⋮</strong>) at the top right corner.';
+    var step2 = ios
+      ? 'Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.'
+      : 'Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.';
+
+    return '<div class="modal-backdrop" data-action="close-install-modal">' +
+      '<div class="modal-sheet" role="dialog" aria-modal="true" aria-label="Save BobNotes to phone">' +
+        '<div class="install-sheet-head">' +
+          '<img src="./apple-touch-icon.png" alt="BobNotes" class="install-app-icon" />' +
+          '<div>' +
+            '<h2 class="modal-title" style="margin:0">Save BobNotes to Phone</h2>' +
+            '<p class="install-sub">Works like a real app — even offline</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="install-steps">' +
+          '<div class="install-step"><span class="install-step-num">1</span><p class="install-step-text">' + step1 + '</p></div>' +
+          '<div class="install-step"><span class="install-step-num">2</span><p class="install-step-text">' + step2 + '</p></div>' +
+        '</div>' +
+        '<p class="install-note">All 13 Tech Tools and your last-loaded show stay saved on your phone with zero signal.</p>' +
+        '<button type="button" class="primary-link-btn install-done-btn" data-action="close-install-modal-btn">Got it</button>' +
+      '</div></div>';
   }
 
   function renderFilterSheet() {
@@ -1568,7 +1634,7 @@
     APP.querySelectorAll('[data-action]').forEach(function (el) {
       el.addEventListener('click', function (ev) {
         var action = el.getAttribute('data-action');
-        if ((action === 'close-modal' || action === 'close-filter' || action === 'close-alerts-modal' || action === 'close-drawer') && ev.target !== el) return;
+        if ((action === 'close-modal' || action === 'close-filter' || action === 'close-alerts-modal' || action === 'close-install-modal' || action === 'close-drawer') && ev.target !== el) return;
 
         var sid = state.show ? state.show.sheetId : '';
 
@@ -1730,6 +1796,26 @@
           state.view = 'tools';
           render();
           window.scrollTo(0, 0);
+        } else if (action === 'install-app') {
+          if (deferredInstallPrompt) {
+            state.drawerOpen = false;
+            var promptEv = deferredInstallPrompt;
+            deferredInstallPrompt = null;
+            render();
+            promptEv.prompt();
+            if (promptEv.userChoice && promptEv.userChoice.then) {
+              promptEv.userChoice.then(function () {
+                render();
+              }).catch(function () {});
+            }
+          } else {
+            state.drawerOpen = false;
+            state.installModal = true;
+            render();
+          }
+        } else if (action === 'close-install-modal' || action === 'close-install-modal-btn') {
+          state.installModal = false;
+          render();
         } else if (action === 'open-tool') {
           cleanupTools();
           state.selectedToolId = el.getAttribute('data-tool');
