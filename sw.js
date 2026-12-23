@@ -1,4 +1,4 @@
-var CACHE_NAME = 'bobnotes-shell-v23';
+var CACHE_NAME = 'bobnotes-shell-v24';
 var SHELL_ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,8 @@ var SHELL_ASSETS = [
   './apple-touch-icon.png',
   './icon-192.png',
   './icon-512.png',
+  './icon-maskable-192.png',
+  './icon-maskable-512.png',
   './assets/bokeh-far.jpg',
   './assets/bokeh-near.jpg'
 ];
