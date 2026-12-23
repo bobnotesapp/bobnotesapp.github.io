@@ -74,12 +74,12 @@
   <!-- Full-bleed burnt orange square (required for Android adaptive masks) -->
   <rect width="512" height="512" fill="url(#bg)"/>
 
-  <!-- Circular 3C matte-dark badge ring sized safely inside Pixel/Android circle masks -->
-  <circle cx="256" cy="256" r="168" fill="none" stroke="#141220" stroke-opacity="0.96" stroke-width="15"/>
-  <circle cx="256" cy="256" r="158" fill="none" stroke="#ffbe8a" stroke-opacity="0.58" stroke-width="2.5"/>
+  <!-- Circular 3C matte-dark badge ring sized safely inside Android's 72dp/108dp (66.67%, r=170.7) Pixel circle -->
+  <circle cx="256" cy="256" r="148" fill="none" stroke="#141220" stroke-opacity="0.96" stroke-width="13"/>
+  <circle cx="256" cy="256" r="139" fill="none" stroke="#ffbe8a" stroke-opacity="0.58" stroke-width="2.2"/>
 
   <!-- Glowing dark-blurple crystal ball + pedestal centered cleanly inside the circular ring -->
-  <g transform="translate(256 258) scale(0.72) translate(-256 -264)">
+  <g transform="translate(256 258) scale(0.63) translate(-256 -264)">
     <!-- Layered luminous blurple aura glow behind crystal ball -->
     <circle cx="256" cy="230" r="182" fill="url(#orbAura)"/>
     <circle cx="256" cy="230" r="134" fill="#9e8fff" fill-opacity="0.48" filter="url(#orbOuterBlur)"/>
